@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Buddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- ── Header ───────────────────────────────────────────── -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <span class="logo-text">Student <span class="accent">Buddy</span></span>
+    </div>
+    <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+  </header>
+
+  <!-- ── Settings Panel ───────────────────────────────────── -->
+  <div id="settingsPanel" class="settings-panel hidden">
+    <h3 class="settings-title">API Settings</h3>
+    <label class="input-label" for="apiKeyInput">Gemini API Key</label>
+    <div class="input-row">
+      <input type="password" id="apiKeyInput" class="text-input" placeholder="AIza..." autocomplete="off" />
+      <button id="toggleKeyBtn" class="icon-btn small" title="Show/Hide">👁</button>
+    </div>
+    <p class="settings-hint">Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="link">aistudio.google.com</a></p>
+    <div class="input-row gap">
+      <label class="input-label inline" for="dailyGoalInput">Daily goal (minutes):</label>
+      <input type="number" id="dailyGoalInput" class="text-input small-num" min="1" max="600" value="60" />
+    </div>
+    <button id="saveSettingsBtn" class="btn btn-primary full-width">Save Settings</button>
+    <div id="settingsSaved" class="saved-badge hidden">✅ Saved!</div>
+  </div>
+
+  <!-- ── Tab Navigation ───────────────────────────────────── -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabAI" data-tab="ai" role="tab" aria-selected="true">
+      <span class="tab-icon">🤖</span>
+      <span class="tab-label">AI Chat</span>
+    </button>
+    <button class="tab-btn" id="tabFlash" data-tab="flashcards" role="tab" aria-selected="false">
+      <span class="tab-icon">🃏</span>
+      <span class="tab-label">Flashcards</span>
+    </button>
+    <button class="tab-btn" id="tabStats" data-tab="stats" role="tab" aria-selected="false">
+      <span class="tab-icon">📊</span>
+      <span class="tab-label">Stats</span>
+    </button>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- TAB 1 — AI STUDY ASSISTANT                            -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <section id="panelAi" class="tab-panel active" role="tabpanel">
+    <div class="page-context-bar" id="pageContextBar">
+      <span class="context-icon">🌐</span>
+      <span class="context-title" id="contextTitle">Loading page...</span>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+      <div class="chat-welcome">
+        <div class="welcome-icon">✨</div>
+        <p class="welcome-title">Ask me anything about this page!</p>
+        <p class="welcome-sub">I've already read the content — just ask your question below.</p>
+        <div class="quick-chips">
+          <button class="chip" data-prompt="Summarize this page in 3 bullet points">📋 Summarize</button>
+          <button class="chip" data-prompt="What are the key concepts on this page?">🔑 Key Concepts</button>
+          <button class="chip" data-prompt="Create 5 practice questions from this content">❓ Quiz Me</button>
+          <button class="chip" data-prompt="Explain this topic like I'm 15 years old">👶 Simplify</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-bar">
+      <textarea id="chatInput" class="chat-textarea" placeholder="Ask about this page..." rows="1" maxlength="500"></textarea>
+      <button id="sendBtn" class="btn-send" aria-label="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- TAB 2 — FLASHCARD MAKER                               -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <section id="panelFlashcards" class="tab-panel hidden" role="tabpanel">
+    <!-- Generate bar -->
+    <div class="flash-generate-bar">
+      <div class="gen-hint" id="genHint">
+        <span class="gen-hint-icon">👆</span>
+        <span>Select text on the page, then click Generate</span>
+      </div>
+      <div class="gen-buttons">
+        <button id="generateFromSelectionBtn" class="btn btn-accent">✨ From Selection</button>
+        <button id="generateFromPageBtn" class="btn btn-ghost">📄 From Page</button>
+      </div>
+    </div>
+
+    <!-- Deck view -->
+    <div id="flashDeck" class="flash-deck">
+      <div class="flash-empty" id="flashEmpty">
+        <div class="flash-empty-icon">🃏</div>
+        <p>No flashcards yet.</p>
+        <p class="flash-empty-sub">Select text on any page and click <strong>From Selection</strong>, or generate from the full page.</p>
+      </div>
+    </div>
+
+    <!-- Review mode -->
+    <div id="reviewMode" class="review-mode hidden">
+      <div class="review-header">
+        <button id="exitReviewBtn" class="btn-back">← Back</button>
+        <span id="reviewCounter" class="review-counter">1 / 5</span>
+      </div>
+      <div class="flip-card-wrapper">
+        <div class="flip-card" id="flipCard">
+          <div class="flip-card-inner" id="flipCardInner">
+            <div class="flip-face flip-front">
+              <p class="flip-label">Question</p>
+              <p class="flip-text" id="flipQuestion">Loading...</p>
+              <p class="flip-tap-hint">Tap to reveal answer</p>
+            </div>
+            <div class="flip-face flip-back">
+              <p class="flip-label">Answer</p>
+              <p class="flip-text" id="flipAnswer">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="review-actions" id="reviewActions">
+        <button id="reviewKnow" class="btn btn-know">✅ Got it</button>
+        <button id="reviewAgain" class="btn btn-again">🔄 Again</button>
+      </div>
+      <div class="review-done hidden" id="reviewDone">
+        <div class="done-icon">🎉</div>
+        <p class="done-title">Deck Complete!</p>
+        <p class="done-sub" id="doneScore">Score: 0/0</p>
+        <button id="restartReviewBtn" class="btn btn-primary">Restart</button>
+      </div>
+    </div>
+
+    <!-- Deck actions -->
+    <div class="flash-actions" id="flashActions">
+      <button id="startReviewBtn" class="btn btn-primary" style="display:none">▶ Review Deck</button>
+      <button id="clearDeckBtn" class="btn btn-danger-ghost" style="display:none">🗑 Clear All</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- TAB 3 — STUDY STATS                                   -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <section id="panelStats" class="tab-panel hidden" role="tabpanel">
+    <div class="stats-grid">
+      <!-- Today's time -->
+      <div class="stat-card primary">
+        <p class="stat-label">Today's Study Time</p>
+        <p class="stat-value" id="todayTime">0m</p>
+        <div class="progress-ring-wrap">
+          <svg class="progress-ring" width="80" height="80" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="32" />
+            <circle class="ring-fg" id="goalRing" cx="40" cy="40" r="32"
+              stroke-dasharray="201.06" stroke-dashoffset="201.06" />
+          </svg>
+          <span class="ring-label" id="goalPct">0%</span>
+        </div>
+        <p class="stat-sublabel" id="goalLabel">Goal: 60 min</p>
+      </div>
+
+      <!-- Streak -->
+      <div class="stat-card accent">
+        <p class="stat-label">Study Streak 🔥</p>
+        <p class="stat-value" id="streakCount">0</p>
+        <p class="stat-sublabel">days in a row</p>
+      </div>
+    </div>
+
+    <!-- Top domains -->
+    <div class="domains-section">
+      <h3 class="section-title">Today's Top Sites</h3>
+      <div id="domainList" class="domain-list">
+        <p class="empty-msg">No study activity yet today.</p>
+      </div>
+    </div>
+
+    <!-- 7-day bar chart -->
+    <div class="chart-section">
+      <h3 class="section-title">This Week</h3>
+      <div class="bar-chart" id="weekChart"></div>
+      <div class="bar-labels" id="weekLabels"></div>
+    </div>
+  </section>
+
+  <!-- ── Loading overlay ──────────────────────────────────── -->
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loading-spinner"></div>
+    <p class="loading-text" id="loadingText">Thinking...</p>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
