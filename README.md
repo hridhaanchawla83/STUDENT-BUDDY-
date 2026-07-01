@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🎓 Student Buddy — Chrome Extension
 
 > Your AI-powered study companion. Ask questions about any webpage, create flashcards instantly, and track your daily study habits — all in one beautiful extension.
@@ -98,3 +99,7 @@ student-buddy/
 ---
 
 *Built with ❤️ by Student Buddy*
+=======
+# STUDENT-BUDDY-
+It is a google extension used to help the student to keep track of their study. This also helps in generating summary and flashcard which will help them in remembering concepts easily
+>>>>>>> f81c2245d999d5329824c8abcd8e0f254fda3642
